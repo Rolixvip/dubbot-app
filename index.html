@@ -71,7 +71,7 @@ main { max-width: 480px; margin: 0 auto; padding-bottom: calc(28px + env(safe-ar
 .brand img { width: 34px; height: 34px; border-radius: 10px; }
 
 /* приветствия на разных языках — тот же мотив, что в ролике о боте */
-.hello { margin: 22px -20px 24px; display: grid; gap: 10px; pointer-events: none;
+.hello { margin: 22px -20px 24px; display: grid; gap: 10px; pointer-events: none; direction: ltr;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 .hello div { display: flex; gap: 10px; width: max-content; animation: drift 46s linear infinite; }
@@ -90,7 +90,7 @@ h1 {
 .sub { margin: 10px 0 22px; color: rgba(255, 255, 255, .7); font-size: 17px; }
 
 .field {
-  display: flex; align-items: center; height: 56px; padding: 0 6px 0 16px;
+  display: flex; align-items: center; height: 56px; padding-inline: 16px 6px;
   border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .24);
 }
 .field:focus-within { border-color: #fff; background: rgba(255, 255, 255, .14); }
@@ -119,14 +119,14 @@ section { padding: 30px 20px 0; }
 h2 { margin: 0 0 14px; font: 800 21px/1.2 var(--display); letter-spacing: -.01em; }
 
 .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.steps li { position: relative; padding: 0 0 16px 46px; counter-increment: step; }
+.steps li { position: relative; padding: 0 0 16px; padding-inline-start: 46px; counter-increment: step; }
 .steps li::before {
-  content: counter(step); position: absolute; left: 0; top: -2px; width: 32px; height: 32px;
+  content: counter(step); position: absolute; inset-inline-start: 0; top: -2px; width: 32px; height: 32px;
   display: grid; place-items: center; border-radius: 50%;
   background: var(--violet); color: #fff; font: 800 15px var(--display);
 }
 .steps li:not(:last-child)::after {
-  content: ""; position: absolute; left: 15px; top: 34px; bottom: 4px; width: 2px;
+  content: ""; position: absolute; inset-inline-start: 15px; top: 34px; bottom: 4px; width: 2px;
   background: var(--line); border-radius: 2px;
 }
 
@@ -141,6 +141,10 @@ h2 { margin: 0 0 14px; font: 800 21px/1.2 var(--display); letter-spacing: -.01em
 
 footer { padding: 26px 20px 0; text-align: center; }
 footer a { color: var(--link); font-weight: 600; text-decoration: none; }
+
+/* арабская вязь не терпит сжатых букв; у хинди и арабского заголовок — системным шрифтом */
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] .go, html[lang="hi"] h1, html[lang="hi"] h2 { letter-spacing: 0; }
+html[lang="ar"] h1, html[lang="hi"] h1 { line-height: 1.3; }
 
 @media (prefers-reduced-motion: reduce) {
   .hello div { animation: none; }
@@ -253,7 +257,17 @@ in your language</h1>
       c1: "Різні голоси для співрозмовників", c2: "Субтитри на відео і файл .srt",
       c3: "Конспект із таймкодами", c4: "Файли, голосові й кружечки — просто надішли їх боту",
       c5: "38 мов відео, 36 мов перекладу", chat: "Відкрити чат із ботом"
-    }
+    },
+    es: {"title": "Cualquier vídeo —\nen tu idioma", "sub": "Traducción y doblaje con voz natural", "label": "Enlace del vídeo", "paste": "Pegar", "go": "Traducir", "note": "Se abrirá el chat con el bot con el enlace ya escrito: solo tienes que enviarlo. El bot escribe en inglés.", "bad": "Esto no es un enlace. Copia la dirección del vídeo y pégala aquí.", "nopaste": "No se pudo pegar. Mantén pulsado el campo y aparecerá «Pegar».", "how": "Cómo funciona", "s1": "Pega el enlace de un vídeo: YouTube, TikTok, VK, Rutube y 40 sitios más.", "s2": "En el chat elige el idioma, la voz y el formato: vídeo, audio o subtítulos.", "s3": "Recibe el vídeo con el nuevo doblaje. La música y los sonidos se conservan.", "demo": "El bot en medio minuto", "can": "Qué más sabe hacer", "c1": "Voces distintas para cada persona que habla", "c2": "Subtítulos en el vídeo y archivo .srt", "c3": "Resumen con marcas de tiempo", "c4": "Archivos, mensajes de voz y videomensajes: solo envíalos al bot", "c5": "38 idiomas de vídeo, 36 idiomas de traducción", "chat": "Abrir el chat con el bot"},
+    pt: {"title": "Qualquer vídeo —\nno seu idioma", "sub": "Tradução e dublagem com voz natural", "label": "Link do vídeo", "paste": "Colar", "go": "Traduzir", "note": "O chat com o bot vai abrir com o link já digitado — é só enviar. O bot escreve em inglês.", "bad": "Isto não é um link. Copie o endereço do vídeo e cole aqui.", "nopaste": "Não foi possível colar. Toque e segure o campo — vai aparecer «Colar».", "how": "Como funciona", "s1": "Cole o link de um vídeo — YouTube, TikTok, VK, Rutube e mais 40 sites.", "s2": "No chat, escolha o idioma, a voz e o formato: vídeo, áudio ou legendas.", "s3": "Receba o vídeo com a nova dublagem. A música e os sons são mantidos.", "demo": "O bot em meio minuto", "can": "O que mais ele faz", "c1": "Vozes diferentes para cada pessoa que fala", "c2": "Legendas no vídeo e arquivo .srt", "c3": "Resumo com marcações de tempo", "c4": "Arquivos, mensagens de voz e de vídeo — é só enviar ao bot", "c5": "38 idiomas de vídeo, 36 idiomas de tradução", "chat": "Abrir o chat com o bot"},
+    de: {"title": "Jedes Video —\nin deiner Sprache", "sub": "Übersetzung und natürliche Vertonung", "label": "Link zum Video", "paste": "Einfügen", "go": "Übersetzen", "note": "Der Chat mit dem Bot öffnet sich, der Link steht schon im Eingabefeld — du musst ihn nur noch senden. Der Bot schreibt auf Englisch.", "bad": "Das ist kein Link. Kopiere die Adresse des Videos und füge sie hier ein.", "nopaste": "Einfügen hat nicht geklappt. Halte das Feld gedrückt — dann erscheint „Einfügen“.", "how": "So funktioniert es", "s1": "Füge den Link zu einem Video ein — YouTube, TikTok, VK, Rutube und 40 weitere Seiten.", "s2": "Wähle im Chat Sprache, Stimme und Format: Video, Audio oder Untertitel.", "s3": "Du bekommst das Video mit neuer Tonspur. Musik und Geräusche bleiben erhalten.", "demo": "Der Bot in einer halben Minute", "can": "Was er noch kann", "c1": "Verschiedene Stimmen für verschiedene Sprecher", "c2": "Untertitel im Video und als .srt-Datei", "c3": "Zusammenfassung mit Zeitmarken", "c4": "Dateien, Sprach- und Videonachrichten — einfach an den Bot senden", "c5": "38 Videosprachen, 36 Zielsprachen", "chat": "Chat mit dem Bot öffnen"},
+    fr: {"title": "Toute vidéo —\ndans votre langue", "sub": "Traduction et doublage naturel", "label": "Lien de la vidéo", "paste": "Coller", "go": "Traduire", "note": "Le chat avec le bot s’ouvrira avec le lien déjà saisi : il ne restera qu’à l’envoyer. Le bot écrit en anglais.", "bad": "Ce n’est pas un lien. Copiez l’adresse de la vidéo et collez-la ici.", "nopaste": "Impossible de coller. Appuyez longuement sur le champ : « Coller » apparaîtra.", "how": "Comment ça marche", "s1": "Collez le lien d’une vidéo : YouTube, TikTok, VK, Rutube et 40 autres sites.", "s2": "Dans le chat, choisissez la langue, la voix et le format : vidéo, audio ou sous-titres.", "s3": "Recevez la vidéo avec un nouveau doublage. La musique et les sons sont conservés.", "demo": "Le bot en trente secondes", "can": "Ce qu’il sait faire d’autre", "c1": "Des voix différentes pour chaque intervenant", "c2": "Sous-titres sur la vidéo et fichier .srt", "c3": "Résumé avec repères temporels", "c4": "Fichiers, messages vocaux et vidéo : envoyez-les simplement au bot", "c5": "38 langues de vidéo, 36 langues de traduction", "chat": "Ouvrir le chat avec le bot"},
+    it: {"title": "Qualsiasi video —\nnella tua lingua", "sub": "Traduzione e doppiaggio naturale", "label": "Link del video", "paste": "Incolla", "go": "Traduci", "note": "Si aprirà la chat con il bot con il link già inserito: ti basterà inviarlo. Il bot scrive in inglese.", "bad": "Questo non è un link. Copia l’indirizzo del video e incollalo qui.", "nopaste": "Non è stato possibile incollare. Tieni premuto il campo: comparirà «Incolla».", "how": "Come funziona", "s1": "Incolla il link di un video: YouTube, TikTok, VK, Rutube e altri 40 siti.", "s2": "Nella chat scegli la lingua, la voce e il formato: video, audio o sottotitoli.", "s3": "Ricevi il video con il nuovo doppiaggio. Musica e suoni restano al loro posto.", "demo": "Il bot in mezzo minuto", "can": "Cos’altro sa fare", "c1": "Voci diverse per chi parla", "c2": "Sottotitoli sul video e file .srt", "c3": "Riassunto con i minutaggi", "c4": "File, messaggi vocali e videomessaggi: basta inviarli al bot", "c5": "38 lingue dei video, 36 lingue di traduzione", "chat": "Apri la chat con il bot"},
+    pl: {"title": "Każde wideo —\nw twoim języku", "sub": "Tłumaczenie i naturalny lektor", "label": "Link do wideo", "paste": "Wklej", "go": "Przetłumacz", "note": "Otworzy się czat z botem, a link będzie już wpisany — wystarczy go wysłać. Bot pisze po angielsku.", "bad": "To nie jest link. Skopiuj adres wideo i wklej go tutaj.", "nopaste": "Nie udało się wkleić. Przytrzymaj pole — pojawi się „Wklej”.", "how": "Jak to działa", "s1": "Wklej link do wideo — YouTube, TikTok, VK, Rutube i 40 innych stron.", "s2": "W czacie wybierz język, głos i format: wideo, audio lub napisy.", "s3": "Odbierz wideo z nowym lektorem. Muzyka i dźwięki zostają na swoim miejscu.", "demo": "Bot w pół minuty", "can": "Co jeszcze potrafi", "c1": "Różne głosy dla różnych rozmówców", "c2": "Napisy na wideo i plik .srt", "c3": "Streszczenie ze znacznikami czasu", "c4": "Pliki, wiadomości głosowe i wideo — po prostu wyślij je botowi", "c5": "38 języków wideo, 36 języków tłumaczenia", "chat": "Otwórz czat z botem"},
+    tr: {"title": "Her video —\nkendi dilinde", "sub": "Çeviri ve doğal seslendirme", "label": "Video bağlantısı", "paste": "Yapıştır", "go": "Çevir", "note": "Botla sohbet açılacak, bağlantı yazı alanında hazır olacak — yalnızca göndermen yeterli. Bot İngilizce yazar.", "bad": "Bu bir bağlantı değil. Videonun adresini kopyalayıp buraya yapıştır.", "nopaste": "Yapıştırılamadı. Alana basılı tut — «Yapıştır» çıkacak.", "how": "Nasıl çalışır", "s1": "Video bağlantısını yapıştır — YouTube, TikTok, VK, Rutube ve 40 site daha.", "s2": "Sohbette dili, sesi ve biçimi seç: video, ses veya altyazı.", "s3": "Videoyu yeni seslendirmeyle al. Müzik ve sesler yerinde kalır.", "demo": "Yarım dakikada bot", "can": "Başka neler yapar", "c1": "Konuşanlar için farklı sesler", "c2": "Videoda altyazı ve .srt dosyası", "c3": "Zaman damgalı özet", "c4": "Dosyalar, sesli ve görüntülü mesajlar — bota göndermen yeterli", "c5": "38 video dili, 36 çeviri dili", "chat": "Botla sohbeti aç"},
+    id: {"title": "Video apa pun —\ndalam bahasamu", "sub": "Terjemahan dan sulih suara alami", "label": "Tautan video", "paste": "Tempel", "go": "Terjemahkan", "note": "Chat dengan bot akan terbuka dan tautan sudah terisi — tinggal kirim. Bot menulis dalam bahasa Inggris.", "bad": "Ini bukan tautan. Salin alamat video lalu tempel di sini.", "nopaste": "Tidak bisa menempel. Tekan dan tahan kolom — «Tempel» akan muncul.", "how": "Cara kerjanya", "s1": "Tempel tautan video — YouTube, TikTok, VK, Rutube, dan 40 situs lainnya.", "s2": "Di chat, pilih bahasa, suara, dan format: video, audio, atau subtitle.", "s3": "Terima video dengan sulih suara baru. Musik dan suara tetap ada.", "demo": "Bot dalam setengah menit", "can": "Apa lagi yang bisa dilakukan", "c1": "Suara berbeda untuk tiap pembicara", "c2": "Subtitle di video dan file .srt", "c3": "Ringkasan dengan penanda waktu", "c4": "File, pesan suara, dan pesan video — cukup kirim ke bot", "c5": "38 bahasa video, 36 bahasa terjemahan", "chat": "Buka chat dengan bot"},
+    ar: {"title": "أي فيديو —\nبلغتك", "sub": "ترجمة ودبلجة بصوت طبيعي", "label": "رابط الفيديو", "paste": "لصق", "go": "ترجم", "note": "ستفتح المحادثة مع البوت والرابط مكتوب فيها مسبقًا — ما عليك سوى إرساله. البوت يكتب بالإنجليزية.", "bad": "هذا ليس رابطًا. انسخ عنوان الفيديو والصقه هنا.", "nopaste": "تعذّر اللصق. اضغط مطولًا على الحقل وسيظهر «لصق».", "how": "كيف يعمل", "s1": "الصق رابط الفيديو — يوتيوب، تيك توك، VK، Rutube و40 موقعًا آخر.", "s2": "في المحادثة اختر اللغة والصوت والصيغة: فيديو أو صوت أو ترجمة نصية.", "s3": "استلم الفيديو بدبلجة جديدة. تبقى الموسيقى والأصوات كما هي.", "demo": "البوت في نصف دقيقة", "can": "ماذا يستطيع أيضًا", "c1": "أصوات مختلفة للمتحدثين", "c2": "ترجمة نصية على الفيديو وملف srt", "c3": "ملخص مع توقيتات", "c4": "الملفات والرسائل الصوتية والمرئية — أرسلها إلى البوت فقط", "c5": "38 لغة للفيديو و36 لغة للترجمة", "chat": "افتح المحادثة مع البوت"},
+    hi: {"title": "कोई भी वीडियो —\nआपकी भाषा में", "sub": "अनुवाद और स्वाभाविक आवाज़ में डबिंग", "label": "वीडियो का लिंक", "paste": "पेस्ट करें", "go": "अनुवाद करें", "note": "बॉट की चैट खुलेगी और लिंक पहले से लिखा होगा — बस भेज दें। बॉट अंग्रेज़ी में लिखता है।", "bad": "यह लिंक नहीं है। वीडियो का पता कॉपी करके यहाँ पेस्ट करें।", "nopaste": "पेस्ट नहीं हो सका। फ़ील्ड को दबाकर रखें — «पेस्ट» दिखेगा।", "how": "यह कैसे काम करता है", "s1": "वीडियो का लिंक पेस्ट करें — YouTube, TikTok, VK, Rutube और 40 अन्य साइटें।", "s2": "चैट में भाषा, आवाज़ और फ़ॉर्मैट चुनें: वीडियो, ऑडियो या सबटाइटल।", "s3": "नई डबिंग के साथ वीडियो पाएँ। संगीत और आवाज़ें वैसी ही रहती हैं।", "demo": "आधे मिनट में बॉट", "can": "और क्या कर सकता है", "c1": "अलग-अलग बोलने वालों के लिए अलग आवाज़ें", "c2": "वीडियो पर सबटाइटल और .srt फ़ाइल", "c3": "टाइमकोड के साथ सारांश", "c4": "फ़ाइलें, वॉइस और वीडियो संदेश — बस बॉट को भेजें", "c5": "वीडियो की 38 भाषाएँ, अनुवाद की 36 भाषाएँ", "chat": "बॉट की चैट खोलें"}
   };
   var HELLO = [
     ["Hello", "Привіт", "Hola", "こんにちは", "Cześć", "Bonjour", "Merhaba", "안녕하세요"],
@@ -263,16 +277,21 @@ in your language</h1>
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTelegram = !!(tg && tg.initData);
 
+  // Язык — как в Telegram у человека. Русский — и для соседних языков, как в самом боте; чего нет — английский.
+  // Чат бота пока на трёх языках (ru, uk, en): на остальных страница предупреждает, что бот пишет по-английски.
+  var SAME = {be: "ru", kk: "ru", uz: "ru", ky: "ru", tg: "ru", hy: "ru", az: "ru", ka: "ru"};
+  var RTL = {ar: 1};
   function lang() {
     var code = "";
-    try { code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || ""; } catch (e) {}
-    code = (code || navigator.language || "en").toLowerCase().slice(0, 2);
-    if (code === "uk") return "uk";
-    if (code === "ru" || code === "be" || code === "kk") return "ru";
-    return "en";
+    try { code = new URLSearchParams(location.search).get("lang") || ""; } catch (e) {}  // ?lang=es — посмотреть страницу на другом языке
+    try { code = code || (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || ""; } catch (e) {}
+    code = (code || navigator.language || "en").toLowerCase().split("-")[0];
+    code = SAME[code] || code;
+    return T[code] ? code : "en";
   }
   var L = lang(), S = T[L];
   document.documentElement.lang = L;
+  document.documentElement.dir = RTL[L] ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = S[el.getAttribute("data-t")]; });
 
   var input = document.getElementById("url"), field = document.getElementById("field"),
