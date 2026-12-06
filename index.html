@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#17133F">
+<title>DubBot</title>
+<meta name="description" content="DubBot translates and dubs videos right in Telegram.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/montserrat-cyrillic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+@font-face {
+  font-family: "Montserrat"; font-weight: 800; font-style: normal; font-display: swap;
+  src: url("fonts/montserrat-cyrillic-800-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Montserrat"; font-weight: 800; font-style: normal; font-display: swap;
+  src: url("fonts/montserrat-latin-800-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+:root {
+  /* фирменные цвета — те же, что в ролике и на аватарке бота */
+  --night: #17133F;
+  --indigo: #3D2A9C;
+  --plum: #7A2B87;
+  --violet: #7C3AED;
+  --pink: #EC4899;
+  /* остальное — цвета темы Telegram (в браузере — запасные) */
+  --bg: var(--tg-theme-bg-color, #ffffff);
+  --text: var(--tg-theme-text-color, #1d1b2e);
+  --hint: var(--tg-theme-hint-color, #74728a);
+  --line: var(--tg-theme-section-separator-color, rgba(125, 120, 160, .28));
+  --link: var(--tg-theme-link-color, #6d28d9);
+  --display: "Montserrat", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--tg-theme-bg-color, #141221);
+    --text: var(--tg-theme-text-color, #f3f1ff);
+    --hint: var(--tg-theme-hint-color, #9d9ab8);
+    --link: var(--tg-theme-link-color, #b79bff);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 var(--body); -webkit-font-smoothing: antialiased;
+}
+main { max-width: 480px; margin: 0 auto; padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- первый экран: ссылка → перевод ---------- */
+.hero {
+  position: relative; overflow: hidden; color: #fff;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 24px;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(120% 70% at 92% 104%, var(--plum) 0%, rgba(122, 43, 135, 0) 62%),
+    radial-gradient(90% 55% at 12% 14%, var(--indigo) 0%, rgba(61, 42, 156, 0) 64%),
+    var(--night);
+}
+.brand { display: flex; align-items: center; gap: 10px; font: 800 19px/1 var(--display); letter-spacing: -.01em; }
+.brand img { width: 34px; height: 34px; border-radius: 10px; }
+
+/* приветствия на разных языках — тот же мотив, что в ролике о боте */
+.hello { margin: 22px -20px 24px; display: grid; gap: 10px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+.hello div { display: flex; gap: 10px; width: max-content; animation: drift 46s linear infinite; }
+.hello div + div { animation-direction: reverse; animation-duration: 58s; }
+.hello span {
+  padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .1);
+}
+@keyframes drift { to { transform: translateX(-50%); } }
+
+h1 {
+  margin: 0; font: 800 clamp(26px, 8.4vw, 40px)/1.08 var(--display);
+  letter-spacing: -.02em; white-space: pre-line;  /* строки заданы в тексте: тире не уезжает в начало строки */
+}
+.sub { margin: 10px 0 22px; color: rgba(255, 255, 255, .7); font-size: 17px; }
+
+.field {
+  display: flex; align-items: center; height: 56px; padding: 0 6px 0 16px;
+  border-radius: 16px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .24);
+}
+.field:focus-within { border-color: #fff; background: rgba(255, 255, 255, .14); }
+.field.bad { border-color: #ffb4cf; }
+.field input {
+  flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none;
+  color: #fff; font: inherit; font-size: 17px;
+}
+.field input::placeholder { color: rgba(255, 255, 255, .55); }
+.paste {
+  flex: none; height: 40px; padding: 0 14px; border: 0; border-radius: 11px;
+  background: rgba(255, 255, 255, .16); color: #fff; font: 600 15px var(--body); cursor: pointer;
+}
+.msg { min-height: 18px; margin: 6px 2px 8px; font-size: 14px; line-height: 18px; color: #ffc9dc; }
+.go {
+  display: block; width: 100%; height: 56px; border: 0; border-radius: 16px; cursor: pointer;
+  background: #fff; color: var(--night); font: 800 18px var(--display); letter-spacing: -.01em;
+}
+.go:active, .paste:active { transform: scale(.985); }
+.note { margin: 12px 2px 0; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, .64); }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.field input:focus-visible { outline: 0; }
+
+/* ---------- ниже — в цветах темы Telegram ---------- */
+section { padding: 30px 20px 0; }
+h2 { margin: 0 0 14px; font: 800 21px/1.2 var(--display); letter-spacing: -.01em; }
+
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.steps li { position: relative; padding: 0 0 16px 46px; counter-increment: step; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -2px; width: 32px; height: 32px;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--violet); color: #fff; font: 800 15px var(--display);
+}
+.steps li:not(:last-child)::after {
+  content: ""; position: absolute; left: 15px; top: 34px; bottom: 4px; width: 2px;
+  background: var(--line); border-radius: 2px;
+}
+
+.demo video {
+  display: block; width: min(68%, 280px); aspect-ratio: 9 / 16; margin: 0 auto;
+  border-radius: 22px; background: var(--night); object-fit: cover;
+}
+
+.can ul { margin: 0; padding: 0; list-style: none; }
+.can li { padding: 13px 0; border-top: 1px solid var(--line); }
+.can li:last-child { border-bottom: 1px solid var(--line); }
+
+footer { padding: 26px 20px 0; text-align: center; }
+footer a { color: var(--link); font-weight: 600; text-decoration: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hello div { animation: none; }
+  .go:active, .paste:active { transform: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="brand"><img src="logo.svg" alt="" width="34" height="34"><span>DubBot</span></div>
+
+    <div class="hello" aria-hidden="true">
+      <div id="row1"></div>
+      <div id="row2"></div>
+    </div>
+
+    <h1 data-t="title">Any video —
+in your language</h1>
+    <p class="sub" data-t="sub">Translation and natural voice-over</p>
+
+    <form id="form" novalidate>
+      <label class="sr" for="url" data-t="label">Video link</label>
+      <div class="field" id="field">
+        <input id="url" name="url" type="url" inputmode="url" enterkeyhint="go" autocomplete="off"
+               autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Video link">
+        <button class="paste" id="paste" type="button" data-t="paste">Paste</button>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <button class="go" type="submit" data-t="go">Translate</button>
+      <p class="note" data-t="note">The chat with the bot will open with the link already typed in — just send it.</p>
+    </form>
+  </header>
+
+  <section>
+    <h2 data-t="how">How it works</h2>
+    <ol class="steps">
+      <li data-t="s1">Paste a video link — YouTube, TikTok, VK, Rutube and 40 more sites.</li>
+      <li data-t="s2">In the chat, pick the language, the voice and the format: video, audio or subtitles.</li>
+      <li data-t="s3">Get the video with a new voice-over. Music and sounds stay in place.</li>
+    </ol>
+  </section>
+
+  <section class="demo">
+    <h2 data-t="demo">Half a minute about the bot</h2>
+    <video src="promo.mp4" poster="promo.jpg" controls playsinline preload="none"></video>
+  </section>
+
+  <section class="can">
+    <h2 data-t="can">What else it can do</h2>
+    <ul>
+      <li data-t="c1">Different voices for different speakers</li>
+      <li data-t="c2">Subtitles on the video and an .srt file</li>
+      <li data-t="c3">A summary with timecodes</li>
+      <li data-t="c4">Files, voice messages and video notes — just send them to the bot</li>
+      <li data-t="c5">38 video languages, 36 translation languages</li>
+    </ul>
+  </section>
+
+  <footer><a id="chat" href="https://t.me/dubbot_ai" data-t="chat">Open the chat with the bot</a></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var BOT = "dubbot_ai";  // публичный адрес бота
+
+  var T = {
+    en: {
+      title: "Any video\u00a0—\nin your language", sub: "Translation and natural voice-over",
+      label: "Video link", paste: "Paste", go: "Translate",
+      note: "The chat with the bot will open with the link already typed in — just send it.",
+      bad: "This is not a link. Copy the video address and paste it here.",
+      nopaste: "Could not paste. Press and hold the field — “Paste” will appear.",
+      how: "How it works",
+      s1: "Paste a video link — YouTube, TikTok, VK, Rutube and 40 more sites.",
+      s2: "In the chat, pick the language, the voice and the format: video, audio or subtitles.",
+      s3: "Get the video with a new voice-over. Music and sounds stay in place.",
+      demo: "Half a minute about the bot", can: "What else it can do",
+      c1: "Different voices for different speakers", c2: "Subtitles on the video and an .srt file",
+      c3: "A summary with timecodes", c4: "Files, voice messages and video notes — just send them to the bot",
+      c5: "38 video languages, 36 translation languages", chat: "Open the chat with the bot"
+    },
+    ru: {
+      title: "Любое видео\u00a0—\nна твоём языке", sub: "Перевод и естественная озвучка",
+      label: "Ссылка на видео", paste: "Вставить", go: "Перевести",
+      note: "Откроется чат с ботом, ссылка уже будет в поле ввода — останется её отправить.",
+      bad: "Это не ссылка. Скопируй адрес видео и вставь его сюда.",
+      nopaste: "Вставить не получилось. Нажми на поле и удерживай — появится «Вставить».",
+      how: "Как это работает",
+      s1: "Вставь ссылку на видео — YouTube, TikTok, VK, Rutube и ещё 40 сайтов.",
+      s2: "В чате выбери язык, голос и формат: видео, аудио или субтитры.",
+      s3: "Получи видео с новой озвучкой. Музыка и звуки останутся на месте.",
+      demo: "Полминуты о боте", can: "Что ещё умеет",
+      c1: "Разные голоса для собеседников", c2: "Субтитры на видео и файл .srt",
+      c3: "Конспект с таймкодами", c4: "Файлы, голосовые и кружки — просто пришли их боту",
+      c5: "38 языков видео, 36 языков перевода", chat: "Открыть чат с ботом"
+    },
+    uk: {
+      title: "Будь-яке відео\u00a0—\nтвоєю мовою", sub: "Переклад і природне озвучення",
+      label: "Посилання на відео", paste: "Вставити", go: "Перекласти",
+      note: "Відкриється чат із ботом, посилання вже буде в полі вводу — залишиться його надіслати.",
+      bad: "Це не посилання. Скопіюй адресу відео і встав її сюди.",
+      nopaste: "Вставити не вдалося. Натисни на поле й утримуй — з’явиться «Вставити».",
+      how: "Як це працює",
+      s1: "Встав посилання на відео — YouTube, TikTok, VK, Rutube і ще 40 сайтів.",
+      s2: "У чаті вибери мову, голос і формат: відео, аудіо або субтитри.",
+      s3: "Отримай відео з новим озвученням. Музика і звуки залишаться на місці.",
+      demo: "Пів хвилини про бота", can: "Що ще вміє",
+      c1: "Різні голоси для співрозмовників", c2: "Субтитри на відео і файл .srt",
+      c3: "Конспект із таймкодами", c4: "Файли, голосові й кружечки — просто надішли їх боту",
+      c5: "38 мов відео, 36 мов перекладу", chat: "Відкрити чат із ботом"
+    }
+  };
+  var HELLO = [
+    ["Hello", "Привіт", "Hola", "こんにちは", "Cześć", "Bonjour", "Merhaba", "안녕하세요"],
+    ["Ciao", "你好", "Hallo", "Привет", "Olá", "नमस्ते", "Γεια", "مرحبا"]
+  ];
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var inTelegram = !!(tg && tg.initData);
+
+  function lang() {
+    var code = "";
+    try { code = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || ""; } catch (e) {}
+    code = (code || navigator.language || "en").toLowerCase().slice(0, 2);
+    if (code === "uk") return "uk";
+    if (code === "ru" || code === "be" || code === "kk") return "ru";
+    return "en";
+  }
+  var L = lang(), S = T[L];
+  document.documentElement.lang = L;
+  document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = S[el.getAttribute("data-t")]; });
+
+  var input = document.getElementById("url"), field = document.getElementById("field"),
+      msg = document.getElementById("msg"), pasteBtn = document.getElementById("paste");
+  input.placeholder = S.label;
+
+  HELLO.forEach(function (words, i) {  // ряд повторён дважды — лента идёт без шва
+    var row = document.getElementById("row" + (i + 1));
+    words.concat(words).forEach(function (w) { var s = document.createElement("span"); s.textContent = w; row.appendChild(s); });
+  });
+
+  /** Ссылка из того, что вставили: берём первую, «youtu.be/…» без https дополняем. Не ссылка — null. */
+  function parse(value) {
+    var v = (value || "").trim();
+    if (!v) return null;
+    var m = v.match(/https?:\/\/[^\s<>"']+/i);
+    if (m) v = m[0];
+    else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)) v = "https://" + v;
+    else return null;
+    try {
+      var u = new URL(v);
+      if (!/^https?:$/.test(u.protocol) || u.hostname.indexOf(".") < 0 || u.href.length > 2000) return null;
+      return u.href;
+    } catch (e) { return null; }
+  }
+  function say(text) { msg.textContent = text || ""; field.classList.toggle("bad", !!text); }
+  function buzz(kind) { try { tg && tg.HapticFeedback && tg.HapticFeedback.notificationOccurred(kind); } catch (e) {} }
+  function open(link) {
+    if (inTelegram && tg.openTelegramLink) {
+      tg.openTelegramLink(link);
+      setTimeout(function () { try { tg.close(); } catch (e) {} }, 400);  // чат открыт — приложение больше не нужно
+    } else {
+      window.location.href = link;
+    }
+  }
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var url = parse(input.value);
+    if (!url) { say(S.bad); buzz("error"); input.focus(); return; }
+    say(""); buzz("success");
+    open("https://t.me/" + BOT + "?text=" + encodeURIComponent(url));
+  });
+  input.addEventListener("input", function () { if (msg.textContent) say(""); });
+
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    pasteBtn.addEventListener("click", function () {
+      navigator.clipboard.readText().then(function (text) {
+        var url = parse(text);
+        input.value = url || (text || "").trim().slice(0, 500);
+        say(url || !text ? "" : S.bad);
+        if (!text) throw new Error("empty");
+      }).catch(function () { pasteBtn.hidden = true; say(S.nopaste); input.focus(); });
+    });
+  } else {
+    pasteBtn.hidden = true;
+  }
+
+  document.getElementById("chat").addEventListener("click", function (e) {
+    if (inTelegram) { e.preventDefault(); open("https://t.me/" + BOT); }
+  });
+
+  if (tg) {
+    try {
+      tg.ready(); tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#17133F");
+      if (tg.setBottomBarColor) tg.setBottomBarColor(tg.themeParams && tg.themeParams.bg_color ? tg.themeParams.bg_color : "#ffffff");
+    } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
