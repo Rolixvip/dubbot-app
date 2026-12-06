@@ -204,13 +204,16 @@ in your language</h1>
     </ul>
   </section>
 
-  <footer><a id="chat" href="https://t.me/dubbot_ai" data-t="chat">Open the chat with the bot</a></footer>
+  <footer><a id="chat" href="https://t.me/dubbot_ai?start=app" data-t="chat">Open the chat with the bot</a></footer>
 </main>
 
 <script>
 (function () {
   "use strict";
   var BOT = "dubbot_ai";  // публичный адрес бота
+  // По этим меткам бот считает, сколько людей и ссылок пришло из приложения (отчёт /sources у админа):
+  var MARK = "#app";      // дописывается к ссылке в поле ввода чата
+  var START = "app";      // метка источника для кнопки «Открыть чат с ботом» (?start=…)
 
   var T = {
     en: {
@@ -333,7 +336,7 @@ in your language</h1>
     var url = parse(input.value);
     if (!url) { say(S.bad); buzz("error"); input.focus(); return; }
     say(""); buzz("success");
-    open("https://t.me/" + BOT + "?text=" + encodeURIComponent(url));
+    open("https://t.me/" + BOT + "?text=" + encodeURIComponent(url + " " + MARK));
   });
   input.addEventListener("input", function () { if (msg.textContent) say(""); });
 
@@ -350,8 +353,9 @@ in your language</h1>
     pasteBtn.hidden = true;
   }
 
+  document.getElementById("chat").href = "https://t.me/" + BOT + "?start=" + START;
   document.getElementById("chat").addEventListener("click", function (e) {
-    if (inTelegram) { e.preventDefault(); open("https://t.me/" + BOT); }
+    if (inTelegram) { e.preventDefault(); open(this.href); }
   });
 
   if (tg) {
