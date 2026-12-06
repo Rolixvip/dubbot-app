@@ -237,6 +237,7 @@ in your language</h1>
   // По этим меткам бот считает, сколько людей и ссылок пришло из приложения (отчёт /sources у админа):
   var MARK = "#app";      // дописывается к ссылке в поле ввода чата
   var START = "app";      // метка источника для кнопки «Открыть чат с ботом» (?start=…)
+  // Приложение открыли по ссылке с меткой (t.me/<бот>?startapp=<метка>) — к обеим добавится «_<метка>»: см. TAG ниже.
 
   var T = {
     en: {
@@ -302,6 +303,27 @@ in your language</h1>
 
   var tg = window.Telegram && window.Telegram.WebApp;
   var inTelegram = !!(tg && tg.initData);
+
+  // Метка рекламной ссылки: t.me/<бот>?startapp=<метка> (в Telegram) или …/dubbot-app/?src=<метка> (в браузере).
+  // Запоминаем первую — человек, пришедший по рекламе, остаётся «её» и когда откроет приложение сам.
+  function sourceTag() {
+    var t = "";
+    try { t = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || ""; } catch (e) {}
+    if (!t) {
+      try {
+        var q = new URLSearchParams(location.search);
+        t = q.get("tgWebAppStartParam") || q.get("src") || "";
+      } catch (e) {}
+    }
+    t = /^[A-Za-z0-9_-]{1,40}$/.test(t) ? t.toLowerCase() : "";
+    var kept = "";
+    try { kept = localStorage.getItem("dubbot.src") || ""; } catch (e) {}
+    if (!/^[a-z0-9_-]{1,40}$/.test(kept)) kept = "";
+    if (t && !kept) { try { localStorage.setItem("dubbot.src", t); } catch (e) {} }
+    return kept || t;
+  }
+  var TAG = sourceTag();
+  if (TAG) { MARK += "_" + TAG; START += "_" + TAG; }
 
   // Язык страницы. Порядок: что человек выбрал здесь сам → язык из адреса (?lang=…: бот передаёт язык своих настроек)
   // → язык Telegram → язык браузера. Русский — и для соседних языков, как в самом боте; чего нет — английский.
